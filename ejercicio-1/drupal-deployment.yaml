@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drupal
+  namespace: drupal-mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: drupal
+  template:
+    metadata:
+      labels:
+        app: drupal
+    spec:
+      containers:
+        - name: drupal
+          image: drupal:10-apache
+          ports:
+            - containerPort: 80
+          env:
+            - name: DRUPAL_DB_HOST
+              value: mysql
+            - name: DRUPAL_DB_NAME
+              value: drupal
+            - name: DRUPAL_DB_USER
+              value: drupal
+            - name: DRUPAL_DB_PASSWORD
+              value: drupalpass
+          volumeMounts:
+            # Solo persistimos los archivos subidos (files)
+            - name: drupal-storage
+              mountPath: /var/www/html/sites/default/files
+              subPath: files
+      volumes:
+        - name: drupal-storage
+          persistentVolumeClaim:
+            claimName: drupal-pvc
